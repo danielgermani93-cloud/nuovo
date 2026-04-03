@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestione Ferie App</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --background: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 10px; }
+        .mt-2 { margin-top: 20px; }
+        .mb-1 { margin-bottom: 10px; }
+        .mb-2 { margin-bottom: 20px; }
+
+        /* Typography & Components */
+        h1, h2, h3, h4 { margin-bottom: 15px; color: var(--text-dark); }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        input[type="text"], input[type="password"], input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover { background-color: var(--primary-hover); }
+        button.btn-danger { background-color: var(--danger); }
+        button.btn-success { background-color: var(--success); }
+        button.btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        /* Access Mode Buttons */
+        .mode-btn {
+            display: block;
+            padding: 25px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .mode-btn-admin {
+            background-color: #6B7280; /* Grey for admin */
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-pending { background-color: #FEF3C7; color: #92400E; }
+        .badge-approved { background-color: #D1FAE5; color: #065F46; }
+        .badge-rejected { background-color: #FEE2E2; color: #991B1B; }
+
+        /* List Items */
+        .list-item {
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-buttons button {
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* Nav */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #error-msg, #admin-msg, #emp-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            text-align: center;
+            min-height: 20px;
+        }
+        .success-text { color: var(--success) !important; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="mode-selection">
+        <div class="card text-center mt-2">
+            <h2>Portale Ferie</h2>
+            <p class="text-light mb-2">Scegli la modalità d'accesso</p>
+            <div class="mode-btn" onclick="showLogin('employee')">Accedi come DIPENDENTE</div>
+            <div class="mode-btn mode-btn-admin" onclick="showLogin('admin')">Accedi come AMMINISTRAZIONE</div>
+        </div>
+    </div>
+
+    <div id="login-section" class="hidden">
+        <div class="card text-center mt-2">
+            <h2 id="login-title">Login</h2>
+            <p class="text-light mb-2">Inserisci le tue credenziali</p>
+            <div id="error-msg"></div>
+            
+            <div class="form-group text-left">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Inserisci username">
+            </div>
+            <div class="form-group text-left">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Inserisci password">
+            </div>
+            
+            <button onclick="login()" class="mt-1">Accedi</button>
+            <button class="btn-outline mt-1" onclick="backToModeSelection()">Indietro</button>
+        </div>
+    </div>
+
+    <div id="employee-section" class="hidden">
+        <header>
+            <h3>Area Dipendente</h3>
+            <button class="btn-outline" style="width: auto; padding: 6px 12px;" onclick="logout()">Esci</button>
+        </header>
+
+        <div class="card">
+            <h4>Richiedi Ferie</h4>
+            <div id="emp-msg" class="mb-1"></div>
+            <div class="form-group mt-1">
+                <label for="start-date">Data Inizio</label>
+                <input type="date" id="start-date">
+            </div>
+            <div class="form-group">
+                <label for="end-date">Data Fine</label>
+                <input type="date" id="end-date">
+            </div>
+            <button onclick="submitRequest()">Invia Richiesta</button>
+        </div>
+
+        <div class="card">
+            <h4>Le Mie Richieste</h4>
+            <div id="employee-requests-list" class="mt-1">
+                </div>
+        </div>
+    </div>
+
+    <div id="admin-section" class="hidden">
+        <header>
+            <h3>Area Amministrazione</h3>
+            <button class="btn-outline" style="width: auto; padding: 6px 12px;" onclick="logout()">Esci</button>
+        </header>
+
+        <div class="card">
+            <h4>Crea Credenziali Dipendente</h4>
+            <div id="admin-msg" class="mb-1"></div>
+            <div class="form-group mt-1">
+                <input type="text" id="new-username" placeholder="Nuovo Username">
+            </div>
+            <div class="form-group">
+                <input type="text" id="new-password" placeholder="Nuova Password">
+            </div>
+            <button onclick="createEmployee()">Crea Dipendente</button>
+        </div>
+
+        <div class="card">
+            <h4>Richieste in Sospeso</h4>
+            <div id="pending-requests-list" class="mt-1">
+                </div>
+        </div>
+
+        <div class="card">
+            <h4>Report Ferie (Tutte)</h4>
+            <div id="all-requests-list" class="mt-1">
+                </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Inizializzazione Database Fittizio (Local Storage)
+    function initDB() {
+        if (!localStorage.getItem('users')) {
+            const initialUsers = [
+                { username: 'Vulotaddeo', password: 'Vuoloferie', role: 'admin' }
+            ];
+            localStorage.setItem('users', JSON.stringify(initialUsers));
+        }
+        if (!localStorage.getItem('requests')) {
+            localStorage.setItem('requests', JSON.stringify([]));
+        }
+    }
+    
+    initDB();
+    let currentUser = null;
+    let selectedMode = null; // 'employee' o 'admin'
+
+    // Utilità per il DOM
+    const el = (id) => document.getElementById(id);
+    const show = (id) => el(id).classList.remove('hidden');
+    const hide = (id) => el(id).classList.add('hidden');
+
+    // Formattazione Date
+    const formatDate = (dateStr) => {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('it-IT');
+    };
+
+    // --- LOGICA DI NAVIGAZIONE E LOGIN ---
+    function showLogin(mode) {
+        selectedMode = mode;
+        el('login-title').innerText = `Login ${mode === 'admin' ? 'Amministrazione' : 'Dipendente'}`;
+        hide('mode-selection');
+        show('login-section');
+    }
+
+    function backToModeSelection() {
+        selectedMode = null;
+        el('username').value = '';
+        el('password').value = '';
+        el('error-msg').innerText = '';
+        hide('login-section');
+        show('mode-selection');
+    }
+
+    function login() {
+        const userVal = el('username').value.trim();
+        const passVal = el('password').value.trim();
+        const msg = el('error-msg');
+
+        if(!userVal || !passVal) {
+            msg.innerText = "Inserisci username e password.";
+            return;
+        }
+
+        // Verifica credenziali specifiche per l'amministrazione
+        if (selectedMode === 'admin' && userVal === 'Vulotaddeo' && passVal === 'Vuoloferie') {
+            currentUser = { username: userVal, role: 'admin' };
+        } else if (selectedMode === 'employee') {
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users.find(u => u.username === userVal && u.password === passVal && u.role === 'employee');
+            if (user) {
+                currentUser = user;
+            }
+        }
+
+        if (currentUser) {
+            el('username').value = '';
+            el('password').value = '';
+            msg.innerText = '';
+            
+            hide('login-section');
+            if (currentUser.role === 'admin') {
+                show('admin-section');
+                renderAdminView();
+            } else {
+                show('employee-section');
+                renderEmployeeView();
+            }
+        } else {
+            msg.innerText = "Credenziali non valide per questa modalità.";
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+        hide('admin-section');
+        hide('employee-section');
+        show('mode-selection');
+    }
+
+    // --- LOGICA DIPENDENTE ---
+    function submitRequest() {
+        const start = el('start-date').value;
+        const end = el('end-date').value;
+        const msg = el('emp-msg');
+
+        msg.className = "mb-1"; // reset classes
+        msg.style.color = "var(--danger)";
+
+        if(!start || !end) {
+            msg.innerText = "Seleziona entrambe le date.";
+            return;
+        }
+        if(new Date(start) > new Date(end)) {
+            msg.innerText = "La data di fine non può precedere la data di inizio.";
+            return;
+        }
+
+        const requests = JSON.parse(localStorage.getItem('requests'));
+        const newReq = {
+            id: Date.now().toString(),
+            username: currentUser.username,
+            startDate: start,
+            endDate: end,
+            status: 'pending' // 'pending', 'approved', 'rejected'
+        };
+
+        requests.push(newReq);
+        localStorage.setItem('requests', JSON.stringify(requests));
+        
+        el('start-date').value = '';
+        el('end-date').value = '';
+        msg.style.color = "var(--success)";
+        msg.innerText = "Richiesta inviata con successo!";
+        
+        renderEmployeeView();
+        setTimeout(() => { msg.innerText = ''; }, 3000);
+    }
+
+    function renderEmployeeView() {
+        const requests = JSON.parse(localStorage.getItem('requests'));
+        const myRequests = requests.filter(r => r.username === currentUser.username);
+        const listEl = el('employee-requests-list');
+        
+        listEl.innerHTML = '';
+
+        if(myRequests.length === 0) {
+            listEl.innerHTML = '<p class="text-light">Nessuna richiesta effettuata.</p>';
+            return;
+        }
+
+        myRequests.sort((a,b) => new Date(b.startDate) - new Date(a.startDate)).forEach(req => {
+            let badgeClass = req.status === 'pending' ? 'badge-pending' : (req.status === 'approved' ? 'badge-approved' : 'badge-rejected');
+            let statusTest = req.status === 'pending' ? 'In Attesa' : (req.status === 'approved' ? 'Approvata' : 'Rifiutata');
+            
+            listEl.innerHTML += `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <strong>Dal ${formatDate(req.startDate)} al ${formatDate(req.endDate)}</strong>
+                        <span class="badge ${badgeClass}">${statusTest}</span>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // --- LOGICA AMMINISTRATORE ---
+    function createEmployee() {
+        const newUser = el('new-username').value.trim();
+        const newPass = el('new-password').value.trim();
+        const msg = el('admin-msg');
+
+        msg.style.color = "var(--danger)";
+
+        if(!newUser || !newPass) {
+            msg.innerText = "Compila entrambi i campi.";
+            return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('users'));
+        if(users.find(u => u.username === newUser)) {
+            msg.innerText = "Username già esistente.";
+            return;
+        }
+
+        users.push({ username: newUser, password: newPass, role: 'employee' });
+        localStorage.setItem('users', JSON.stringify(users));
+
+        el('new-username').value = '';
+        el('new-password').value = '';
+        msg.style.color = "var(--success)";
+        msg.innerText = `Dipendente ${newUser} creato!`;
+        setTimeout(() => { msg.innerText = ''; }, 3000);
+    }
+
+    function changeRequestStatus(id, newStatus) {
+        let requests = JSON.parse(localStorage.getItem('requests'));
+        let reqIndex = requests.findIndex(r => r.id === id);
+        if(reqIndex !== -1) {
+            requests[reqIndex].status = newStatus;
+            localStorage.setItem('requests', JSON.stringify(requests));
+            renderAdminView();
+        }
+    }
+
+    function renderAdminView() {
+        const requests = JSON.parse(localStorage.getItem('requests'));
+        
+        // 1. Render Richieste in Sospeso
+        const pendingRequests = requests.filter(r => r.status === 'pending');
+        const pendingEl = el('pending-requests-list');
+        pendingEl.innerHTML = '';
+
+        if(pendingRequests.length === 0) {
+            pendingEl.innerHTML = '<p class="text-light">Nessuna richiesta in sospeso.</p>';
+        } else {
+            pendingRequests.forEach(req => {
+                pendingEl.innerHTML += `
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <strong>${req.username}</strong>
+                            <span class="badge badge-pending">In Attesa</span>
+                        </div>
+                        <p>Dal ${formatDate(req.startDate)} al ${formatDate(req.endDate)}</p>
+                        <div class="action-buttons">
+                            <button class="btn-success" onclick="changeRequestStatus('${req.id}', 'approved')">Approva</button>
+                            <button class="btn-danger" onclick="changeRequestStatus('${req.id}', 'rejected')">Rifiuta</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // 2. Render Report Generale
+        const reportEl = el('all-requests-list');
+        reportEl.innerHTML = '';
+        
+        if(requests.length === 0) {
+            reportEl.innerHTML = '<p class="text-light">Nessun dato presente nel sistema.</p>';
+        } else {
+            requests.sort((a,b) => new Date(b.startDate) - new Date(a.startDate)).forEach(req => {
+                let badgeClass = req.status === 'pending' ? 'badge-pending' : (req.status === 'approved' ? 'badge-approved' : 'badge-rejected');
+                let statusTest = req.status === 'pending' ? 'In Attesa' : (req.status === 'approved' ? 'Approvata' : 'Rifiutata');
+                
+                reportEl.innerHTML += `
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <strong>${req.username}</strong>
+                            <span class="badge ${badgeClass}">${statusTest}</span>
+                        </div>
+                        <p>Dal ${formatDate(req.startDate)} al ${formatDate(req.endDate)}</p>
+                    </div>
+                `;
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
